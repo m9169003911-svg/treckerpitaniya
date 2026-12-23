@@ -1,0 +1,1174 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Трекер питания</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #F6F1E9;
+      --bg-warm: #EFE8DC;
+      --card: #FFFDF9;
+      --purple: #6D4C8F;
+      --purple-dark: #4F356A;
+      --purple-soft: #8A6AAA;
+      --purple-pale: #EDE6F4;
+      --purple-pale-2: #F3EEF8;
+      --beige-line: #E6DCCB;
+      --text: #3B3042;
+      --text-muted: #7A6F82;
+      --danger: #B85C6E;
+      --danger-bg: #F9EFF1;
+      --shadow: 0 8px 24px rgba(77, 52, 102, 0.08);
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: 'Manrope', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.4;
+      min-height: 100vh;
+    }
+
+    .page {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 32px 24px 48px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 28px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .logo {
+      width: 56px;
+      height: 56px;
+      background: var(--purple);
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #F6F1E9;
+      flex-shrink: 0;
+      box-shadow: 0 6px 16px rgba(109, 76, 143, 0.25);
+    }
+
+    .logo svg { width: 30px; height: 30px; }
+
+    .header h1 {
+      margin: 0;
+      font-size: 32px;
+      font-weight: 800;
+      color: var(--purple-dark);
+      letter-spacing: -0.5px;
+    }
+
+    .header .subtitle {
+      margin: 4px 0 0;
+      color: var(--text-muted);
+      font-size: 15px;
+      font-weight: 500;
+    }
+
+    .week-badge {
+      background: var(--purple-pale);
+      color: var(--purple-dark);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid #DDD0EA;
+    }
+
+    .week-badge .dot {
+      width: 8px;
+      height: 8px;
+      background: var(--purple);
+      border-radius: 50%;
+    }
+
+    /* Summary cards */
+    .summary {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1fr 1fr;
+      gap: 18px;
+      margin-bottom: 28px;
+    }
+
+    .summary-card {
+      background: var(--card);
+      border: 1px solid var(--beige-line);
+      border-radius: var(--radius);
+      padding: 22px 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .summary-card.primary {
+      background: linear-gradient(135deg, #6D4C8F 0%, #8A64A8 100%);
+      color: #FBF7F1;
+      border: none;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .summary-card.primary::after {
+      content: '';
+      position: absolute;
+      right: -20px;
+      top: -20px;
+      width: 140px;
+      height: 140px;
+      background: rgba(255,255,255,0.08);
+      border-radius: 50%;
+    }
+
+    .summary-card.primary::before {
+      content: '';
+      position: absolute;
+      right: 60px;
+      bottom: -40px;
+      width: 120px;
+      height: 120px;
+      background: rgba(255,255,255,0.05);
+      border-radius: 50%;
+    }
+
+    .summary-label {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      margin-bottom: 10px;
+      display: block;
+      color: var(--text-muted);
+    }
+
+    .summary-card.primary .summary-label {
+      color: #E8DDEF;
+    }
+
+    .summary-value {
+      font-size: 36px;
+      font-weight: 800;
+      line-height: 1.1;
+      color: var(--purple-dark);
+    }
+
+    .summary-card.primary .summary-value {
+      color: #FFF9F0;
+    }
+
+    .summary-unit {
+      font-size: 16px;
+      font-weight: 600;
+      margin-left: 4px;
+      opacity: 0.85;
+    }
+
+    .summary-note {
+      margin-top: 10px;
+      font-size: 13px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .summary-card.primary .summary-note {
+      color: #E8DDEF;
+    }
+
+    /* Main layout */
+    .main {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--beige-line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .panel-header {
+      padding: 20px 22px 16px;
+      border-bottom: 1px solid var(--beige-line);
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--purple-dark);
+    }
+
+    .panel-sub {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    /* Day list */
+    .day-list {
+      padding: 10px;
+    }
+
+    .day-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 14px;
+      border: none;
+      background: transparent;
+      border-radius: 12px;
+      cursor: pointer;
+      font-family: inherit;
+      text-align: left;
+      transition: background 0.15s, transform 0.05s;
+      margin-bottom: 4px;
+    }
+
+    .day-btn:hover {
+      background: var(--purple-pale-2);
+    }
+
+    .day-btn.active {
+      background: var(--purple-pale);
+    }
+
+    .day-btn-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .day-num {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: var(--bg-warm);
+      color: var(--purple);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .day-btn.active .day-num {
+      background: var(--purple);
+      color: #F9F5EF;
+    }
+
+    .day-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      display: block;
+    }
+
+    .day-btn.active .day-name {
+      color: var(--purple-dark);
+    }
+
+    .day-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      display: block;
+    }
+
+    .day-kcal {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--purple);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* Day detail */
+    .day-detail {
+      min-width: 0;
+    }
+
+    .detail-header {
+      padding: 22px 26px;
+      border-bottom: 1px solid var(--beige-line);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .detail-header h2 {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--purple-dark);
+    }
+
+    .detail-header p {
+      margin: 4px 0 0;
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    .day-totals {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      background: var(--purple-pale-2);
+      border: 1px solid #E6DCEF;
+      color: var(--purple-dark);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .pill span {
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-right: 4px;
+    }
+
+    .detail-body {
+      padding: 24px 26px 28px;
+    }
+
+    /* Add form */
+    .add-form {
+      background: #FBF8F3;
+      border: 1px solid var(--beige-line);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 24px;
+    }
+
+    .form-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--purple-dark);
+      margin: 0 0 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.8fr) repeat(4, minmax(0, 1fr)) auto;
+      gap: 14px;
+      align-items: end;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .field input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid #DDD2C2;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--text);
+      background: #FFFFFF;
+      transition: border-color 0.15s, box-shadow 0.15s;
+      min-width: 0;
+    }
+
+    .field input::placeholder {
+      color: #B5A9A0;
+    }
+
+    .field input:focus {
+      outline: none;
+      border-color: #A88BC2;
+      box-shadow: 0 0 0 3px rgba(109, 76, 143, 0.1);
+    }
+
+    .btn-add {
+      padding: 12px 22px;
+      background: var(--purple);
+      color: #FBF7F1;
+      border: none;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.05s;
+      white-space: nowrap;
+      height: 46px;
+    }
+
+    .btn-add:hover {
+      background: var(--purple-dark);
+    }
+
+    .btn-add:active {
+      transform: translateY(1px);
+    }
+
+    .form-hint {
+      margin: 10px 0 0;
+      font-size: 12px;
+      color: #8A7F8F;
+      min-height: 18px;
+    }
+
+    .form-hint.error {
+      color: var(--danger);
+    }
+
+    /* Table */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--beige-line);
+      border-radius: 14px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 620px;
+    }
+
+    th {
+      text-align: left;
+      padding: 14px 16px;
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+      background: #FAF7F2;
+      border-bottom: 1px solid var(--beige-line);
+    }
+
+    th:not(:first-child),
+    td:not(:first-child) {
+      text-align: right;
+    }
+
+    th:last-child,
+    td:last-child {
+      text-align: center;
+      width: 70px;
+    }
+
+    td {
+      padding: 14px 16px;
+      font-size: 14px;
+      border-bottom: 1px solid #EFE8DD;
+      color: var(--text);
+      vertical-align: middle;
+    }
+
+    tbody tr:hover {
+      background: #FCFAF7;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .food-name {
+      font-weight: 600;
+      color: #3A2F40;
+    }
+
+    .num {
+      font-variant-numeric: tabular-nums;
+      font-weight: 500;
+    }
+
+    .btn-delete {
+      width: 32px;
+      height: 32px;
+      border: none;
+      background: transparent;
+      color: #A89AAF;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s;
+    }
+
+    .btn-delete:hover {
+      background: var(--danger-bg);
+      color: var(--danger);
+    }
+
+    .btn-delete svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    .empty-row td {
+      padding: 40px 20px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    .empty-icon {
+      width: 48px;
+      height: 48px;
+      background: var(--purple-pale);
+      color: var(--purple);
+      border-radius: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 12px;
+    }
+
+    .empty-icon svg { width: 24px; height: 24px; }
+
+    .empty-title {
+      display: block;
+      font-weight: 700;
+      color: var(--purple-dark);
+      margin-bottom: 4px;
+    }
+
+    /* Table footer totals */
+    tfoot td {
+      padding: 14px 16px;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--purple-dark);
+      background: #F7F2FA;
+      border-top: 2px solid #DDD0E8;
+      border-bottom: none;
+    }
+
+    tfoot td:first-child {
+      color: var(--purple);
+      text-transform: uppercase;
+      font-size: 12px;
+      letter-spacing: 0.5px;
+    }
+
+    /* Footer actions */
+    .detail-footer {
+      margin-top: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .foot-note {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .btn-clear {
+      background: transparent;
+      border: 1px solid #E2D4D7;
+      color: #9A6A74;
+      padding: 9px 16px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .btn-clear:hover {
+      background: var(--danger-bg);
+      border-color: #EBCFD4;
+      color: var(--danger);
+    }
+
+    /* Responsive */
+    @media (max-width: 1100px) {
+      .summary {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 980px) {
+      .main {
+        grid-template-columns: 1fr;
+      }
+
+      .day-list {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 6px;
+      }
+
+      .day-btn {
+        margin-bottom: 0;
+      }
+    }
+
+    @media (max-width: 860px) {
+      .form-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .form-grid .field:first-child {
+        grid-column: span 2;
+      }
+
+      .form-grid .btn-add {
+        grid-column: span 2;
+        width: 100%;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page {
+        padding: 20px 16px 36px;
+      }
+
+      .header h1 {
+        font-size: 26px;
+      }
+
+      .summary {
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+
+      .summary-card {
+        padding: 18px;
+      }
+
+      .summary-value {
+        font-size: 28px;
+      }
+
+      .summary-card.primary {
+        grid-column: span 2;
+      }
+
+      .detail-header {
+        padding: 20px;
+      }
+
+      .detail-body {
+        padding: 20px;
+      }
+
+      .form-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (max-width: 420px) {
+      .summary {
+        grid-template-columns: 1fr;
+      }
+      .summary-card.primary {
+        grid-column: span 1;
+      }
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+      .form-grid .field:first-child,
+      .form-grid .btn-add {
+        grid-column: span 1;
+      }
+      .day-totals {
+        width: 100%;
+      }
+      .pill {
+        flex: 1;
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="header">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 20c4.5 0 7.5-3 7.5-7.2 0-3.4-2-6.4-5.2-8.6-.5-.3-1.1.1-1 .7l.2 2.1c.1.7-.7 1.1-1.2.6l-1.8-1.9c-.4-.4-1.1-.3-1.3.2-1 2-2.7 3.4-3.8 5.2-.6 1-.9 2-.9 3.2C4.5 17 7.5 20 12 20Z"/>
+            <path d="M9 15.5c0 1.7 1.3 2.5 3 2.5s3-.8 3-2.5c0-1.1-.7-2-1.8-2.9-.3-.2-.7 0-.7.3v.7c0 .4-.5.6-.8.3l-.7-.7c-.2-.2-.6-.2-.8.1-.7.8-1.2 1.4-1.2 2.2Z"/>
+          </svg>
+        </div>
+        <div>
+          <h1>Трекер питания</h1>
+          <p class="subtitle">Контролируйте рацион, калории и баланс БЖУ каждый день</p>
+        </div>
+      </div>
+      <div class="week-badge"><span class="dot"></span>Неделя: понедельник — воскресенье</div>
+    </header>
+
+    <section class="summary" aria-label="Сводка за неделю">
+      <div class="summary-card primary">
+        <span class="summary-label">Калории за неделю</span>
+        <div class="summary-value"><span id="weekCalories">0</span><span class="summary-unit">ккал</span></div>
+        <div class="summary-note" id="weekAvg">В среднем 0 ккал в день</div>
+      </div>
+      <div class="summary-card">
+        <span class="summary-label">Белки за неделю</span>
+        <div class="summary-value"><span id="weekProtein">0</span><span class="summary-unit">г</span></div>
+        <div class="summary-note">Сумма за 7 дней</div>
+      </div>
+      <div class="summary-card">
+        <span class="summary-label">Жиры за неделю</span>
+        <div class="summary-value"><span id="weekFat">0</span><span class="summary-unit">г</span></div>
+        <div class="summary-note">Сумма за 7 дней</div>
+      </div>
+      <div class="summary-card">
+        <span class="summary-label">Углеводы за неделю</span>
+        <div class="summary-value"><span id="weekCarbs">0</span><span class="summary-unit">г</span></div>
+        <div class="summary-note">Сумма за 7 дней</div>
+      </div>
+    </section>
+
+    <div class="main">
+      <aside class="panel" aria-label="Дни недели">
+        <div class="panel-header">
+          <h2 class="panel-title">Дни недели</h2>
+          <p class="panel-sub">Выберите день для заполнения</p>
+        </div>
+        <div class="day-list" id="dayList"></div>
+      </aside>
+
+      <section class="panel day-detail" aria-label="Дневник питания">
+        <div class="detail-header">
+          <div>
+            <h2 id="selectedDayName">Понедельник</h2>
+            <p id="selectedDayMeta">Добавьте продукты, чтобы посчитать итог за день</p>
+          </div>
+          <div class="day-totals">
+            <div class="pill"><span>Ккал</span><strong id="dayCalories">0</strong></div>
+            <div class="pill"><span>Б</span><strong id="dayProtein">0</strong> г</div>
+            <div class="pill"><span>Ж</span><strong id="dayFat">0</strong> г</div>
+            <div class="pill"><span>У</span><strong id="dayCarbs">0</strong> г</div>
+          </div>
+        </div>
+
+        <div class="detail-body">
+          <div class="add-form">
+            <p class="form-title">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="vertical-align:-2px">
+                <path d="M12 5v14M5 12h14" stroke-linecap="round"/>
+              </svg>
+              Добавить продукт
+            </p>
+            <form id="addForm" class="form-grid" novalidate>
+              <div class="field">
+                <label for="foodName">Название</label>
+                <input type="text" id="foodName" placeholder="Например: овсянка с ягодами" maxlength="60" required>
+              </div>
+              <div class="field">
+                <label for="foodCalories">Калории (ккал)</label>
+                <input type="number" id="foodCalories" placeholder="0" min="0" step="0.1" required>
+              </div>
+              <div class="field">
+                <label for="foodProtein">Белки (г)</label>
+                <input type="number" id="foodProtein" placeholder="0" min="0" step="0.1" required>
+              </div>
+              <div class="field">
+                <label for="foodFat">Жиры (г)</label>
+                <input type="number" id="foodFat" placeholder="0" min="0" step="0.1" required>
+              </div>
+              <div class="field">
+                <label for="foodCarbs">Углеводы (г)</label>
+                <input type="number" id="foodCarbs" placeholder="0" min="0" step="0.1" required>
+              </div>
+              <button type="submit" class="btn-add">Добавить</button>
+            </form>
+            <p class="form-hint" id="formHint">Укажите название и значения КБЖУ. Пустые числовые поля считаются как 0.</p>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Продукт</th>
+                  <th>Ккал</th>
+                  <th>Белки, г</th>
+                  <th>Жиры, г</th>
+                  <th>Углеводы, г</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="entriesBody"></tbody>
+              <tfoot>
+                <tr>
+                  <td>Итого за день</td>
+                  <td id="totalCaloriesCell">0</td>
+                  <td id="totalProteinCell">0</td>
+                  <td id="totalFatCell">0</td>
+                  <td id="totalCarbsCell">0</td>
+                  <td></td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+
+          <div class="detail-footer">
+            <div class="foot-note" id="entriesCount">Записей: 0</div>
+            <button type="button" class="btn-clear" id="clearDayBtn">Очистить день</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'nutrition-tracker-week-v1';
+      const DAYS = [
+        'Понедельник',
+        'Вторник',
+        'Среда',
+        'Четверг',
+        'Пятница',
+        'Суббота',
+        'Воскресенье'
+      ];
+
+      let state = loadState();
+      let selectedDay = 0;
+
+      const dayListEl = document.getElementById('dayList');
+      const entriesBodyEl = document.getElementById('entriesBody');
+      const addForm = document.getElementById('addForm');
+      const formHint = document.getElementById('formHint');
+      const clearDayBtn = document.getElementById('clearDayBtn');
+
+      function createEmptyState() {
+        return { days: DAYS.map(() => []) };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return createEmptyState();
+          const parsed = JSON.parse(raw);
+          if (!parsed || !Array.isArray(parsed.days) || parsed.days.length !== 7) {
+            return createEmptyState();
+          }
+          // Normalize entries to avoid broken data.
+          parsed.days = parsed.days.map(function (day) {
+            if (!Array.isArray(day)) return [];
+            return day
+              .filter(function (e) { return e && typeof e === 'object'; })
+              .map(function (e) {
+                return {
+                  id: typeof e.id === 'string' ? e.id : uid(),
+                  name: String(e.name || '').slice(0, 60),
+                  calories: toNum(e.calories),
+                  protein: toNum(e.protein),
+                  fat: toNum(e.fat),
+                  carbs: toNum(e.carbs)
+                };
+              })
+              .filter(function (e) { return e.name; });
+          });
+          return parsed;
+        } catch (e) {
+          return createEmptyState();
+        }
+      }
+
+      function saveState() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      }
+
+      function uid() {
+        return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
+      }
+
+      function toNum(value) {
+        const n = Number(value);
+        if (!isFinite(n) || n < 0) return 0;
+        return Math.round(n * 10) / 10;
+      }
+
+      function formatNum(value) {
+        const n = Math.round(Number(value) * 10) / 10;
+        if (Math.abs(n - Math.round(n)) < 0.0001) return String(Math.round(n));
+        return n.toFixed(1).replace('.', ',');
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function calcTotals(entries) {
+        return entries.reduce(function (acc, e) {
+          acc.calories += e.calories;
+          acc.protein += e.protein;
+          acc.fat += e.fat;
+          acc.carbs += e.carbs;
+          return acc;
+        }, { calories: 0, protein: 0, fat: 0, carbs: 0 });
+      }
+
+      function getWeekTotals() {
+        return state.days.reduce(function (acc, entries) {
+          const t = calcTotals(entries);
+          acc.calories += t.calories;
+          acc.protein += t.protein;
+          acc.fat += t.fat;
+          acc.carbs += t.carbs;
+          return acc;
+        }, { calories: 0, protein: 0, fat: 0, carbs: 0 });
+      }
+
+      function renderDayList() {
+        dayListEl.innerHTML = DAYS.map(function (name, index) {
+          const totals = calcTotals(state.days[index]);
+          const count = state.days[index].length;
+          const active = index === selectedDay ? ' active' : '';
+          const meta = count === 0
+            ? 'Нет записей'
+            : count + ' ' + pluralRecords(count);
+          return '' +
+            '<button type="button" class="day-btn' + active + '" data-day="' + index + '" aria-pressed="' + (index === selectedDay) + '">' +
+              '<div class="day-btn-left">' +
+                '<span class="day-num">' + (index + 1) + '</span>' +
+                '<div>' +
+                  '<span class="day-name">' + name + '</span>' +
+                  '<span class="day-meta">' + meta + '</span>' +
+                '</div>' +
+              '</div>' +
+              '<span class="day-kcal">' + formatNum(totals.calories) + ' ккал</span>' +
+            '</button>';
+        }).join('');
+      }
+
+      function pluralRecords(n) {
+        const mod10 = n % 10;
+        const mod100 = n % 100;
+        if (mod100 >= 11 && mod100 <= 14) return 'записей';
+        if (mod10 === 1) return 'запись';
+        if (mod10 >= 2 && mod10 <= 4) return 'записи';
+        return 'записей';
+      }
+
+      function renderDay() {
+        const entries = state.days[selectedDay];
+        const totals = calcTotals(entries);
+
+        document.getElementById('selectedDayName').textContent = DAYS[selectedDay];
+        document.getElementById('selectedDayMeta').textContent = entries.length
+          ? 'Записей за день: ' + entries.length + '. Итоги обновляются автоматически.'
+          : 'Добавьте продукты, чтобы посчитать итог за день';
+
+        document.getElementById('dayCalories').textContent = formatNum(totals.calories);
+        document.getElementById('dayProtein').textContent = formatNum(totals.protein);
+        document.getElementById('dayFat').textContent = formatNum(totals.fat);
+        document.getElementById('dayCarbs').textContent = formatNum(totals.carbs);
+
+        document.getElementById('totalCaloriesCell').textContent = formatNum(totals.calories);
+        document.getElementById('totalProteinCell').textContent = formatNum(totals.protein);
+        document.getElementById('totalFatCell').textContent = formatNum(totals.fat);
+        document.getElementById('totalCarbsCell').textContent = formatNum(totals.carbs);
+
+        document.getElementById('entriesCount').textContent = 'Записей: ' + entries.length;
+
+        if (entries.length === 0) {
+          entriesBodyEl.innerHTML =
+            '<tr class="empty-row">' +
+              '<td colspan="6">' +
+                '<div class="empty-icon" aria-hidden="true">' +
+                  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">' +
+                    '<path d="M4 7h16M7 7V5h10v2M7 11h10M9 15h6" stroke-linecap="round"/>' +
+                    '<path d="M6 7l1 12h10l1-12" stroke-linecap="round" stroke-linejoin="round"/>' +
+                  '</svg>' +
+                '</div>' +
+                '<span class="empty-title">В этот день пока нет записей</span>' +
+                '<span>Добавьте первый продукт через форму выше</span>' +
+              '</td>' +
+            '</tr>';
+        } else {
+          entriesBodyEl.innerHTML = entries.map(function (entry) {
+            return '<tr>' +
+              '<td class="food-name">' + escapeHtml(entry.name) + '</td>' +
+              '<td class="num">' + formatNum(entry.calories) + '</td>' +
+              '<td class="num">' + formatNum(entry.protein) + '</td>' +
+              '<td class="num">' + formatNum(entry.fat) + '</td>' +
+              '<td class="num">' + formatNum(entry.carbs) + '</td>' +
+              '<td>' +
+                '<button type="button" class="btn-delete" data-action="delete" data-id="' + entry.id + '" aria-label="Удалить ' + escapeHtml(entry.name) + '" title="Удалить">' +
+                  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">' +
+                    '<path d="M6 7l1 12h10l1-12M9 7V5h6v2M10 11v5M14 11v5M5 7h14" stroke-linecap="round" stroke-linejoin="round"/>' +
+                  '</svg>' +
+                '</button>' +
+              '</td>' +
+            '</tr>';
+          }).join('');
+        }
+      }
+
+      function renderSummary() {
+        const week = getWeekTotals();
+        document.getElementById('weekCalories').textContent = formatNum(week.calories);
+        document.getElementById('weekProtein').textContent = formatNum(week.protein);
+        document.getElementById('weekFat').textContent = formatNum(week.fat);
+        document.getElementById('weekCarbs').textContent = formatNum(week.carbs);
+        const avg = week.calories / 7;
+        document.getElementById('weekAvg').textContent = 'В среднем ' + formatNum(avg) + ' ккал в день';
+      }
+
+      function renderAll() {
+        renderSummary();
+        renderDayList();
+        renderDay();
+      }
+
+      function showHint(message, isError) {
+        formHint.textContent = message;
+        formHint.className = 'form-hint' + (isError ? ' error' : '');
+      }
+
+      function handleAdd(event) {
+        event.preventDefault();
+
+        const nameInput = document.getElementById('foodName');
+        const caloriesInput = document.getElementById('foodCalories');
+        const proteinInput = document.getElementById('foodProtein');
+        const fatInput = document.getElementById('foodFat');
+        const carbsInput = document.getElementById('foodCarbs');
+
+        const name = nameInput.value.trim();
+        const calories = caloriesInput.value === '' ? 0 : Number(caloriesInput.value);
+        const protein = proteinInput.value === '' ? 0 : Number(proteinInput.value);
+        const fat = fatInput.value === '' ? 0 : Number(fatInput.value);
+        const carbs = carbsInput.value === '' ? 0 : Number(carbsInput.value);
+
+        if (!name) {
+          showHint('Введите название продукта.', true);
+          nameInput.focus();
+          return;
+        }
+
+        const values = [calories, protein, fat, carbs];
+        for (let i = 0; i < values.length; i++) {
+          const v = values[i];
+          if (!isFinite(v) || v < 0) {
+            showHint('Калории, белки, жиры и углеводы должны быть числами не меньше 0.', true);
+            return;
+          }
+        }
+
+        const entry = {
+          id: uid(),
+          name: name,
+          calories: toNum(calories),
+          protein: toNum(protein),
+          fat: toNum(fat),
+          carbs: toNum(carbs)
+        };
+
+        state.days[selectedDay].push(entry);
+        saveState();
+        renderAll();
+
+        addForm.reset();
+        nameInput.focus();
+        showHint('Продукт добавлен. Итоги за день и за неделю обновлены.', false);
+      }
+
+      function handleDayListClick(event) {
+        const btn = event.target.closest('[data-day]');
+        if (!btn) return;
+        const index = Number(btn.getAttribute('data-day'));
+        if (Number.isNaN(index) || index === selectedDay) return;
+        selectedDay = index;
+        renderAll();
+        showHint('Укажите название и значения КБЖУ. Пустые числовые поля считаются как 0.', false);
+      }
+
+      function handleTableClick(event) {
+        const btn = event.target.closest('[data-action="delete"]');
+        if (!btn) return;
+        const id = btn.getAttribute('data-id');
+        const entries = state.days[selectedDay];
+        const index = entries.findIndex(function (e) { return e.id === id; });
+        if (index === -1) return;
+
+        entries.splice(index, 1);
+        saveState();
+        renderAll();
+        showHint('Запись удалена.', false);
+      }
+
+      function handleClearDay() {
+        const entries = state.days[selectedDay];
+        if (entries.length === 0) {
+          showHint('В этом дне уже нет записей.', false);
+          return;
+        }
+        const ok = window.confirm('Очистить все записи за ' + DAYS[selectedDay].toLowerCase() + '?');
+        if (!ok) return;
+        state.days[selectedDay] = [];
+        saveState();
+        renderAll();
+        showHint('День очищен.', false);
+      }
+
+      dayListEl.addEventListener('click', handleDayListClick);
+      entriesBodyEl.addEventListener('click', handleTableClick);
+      addForm.addEventListener('submit', handleAdd);
+      clearDayBtn.addEventListener('click', handleClearDay);
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
